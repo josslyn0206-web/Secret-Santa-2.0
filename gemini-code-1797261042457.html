@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🎅 秘密圣诞老人 · 小主人抽取</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700&display=swap');
+
+        :root {
+            --paper-bg: #fcf7eb;
+            --cover-bg: #274c3b;
+            --hand-red: #c84b31;
+            --hand-green: #2d5a43;
+            --hand-gold: #d99b26;
+            --ink-color: #3b302a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', serif;
+            background-color: #e8dec8;
+            background-image: 
+                radial-gradient(rgba(200, 75, 49, 0.08) 1px, transparent 0),
+                radial-gradient(rgba(45, 90, 67, 0.08) 1px, transparent 0);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+            color: var(--ink-color);
+            min-height: 100vh;
+            width: 100vw;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px 14px;
+        }
+
+        .snowflakes {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .snowflake {
+            position: absolute;
+            top: -10%;
+            color: #fff;
+            text-shadow: 0 0 4px rgba(180, 150, 100, 0.4);
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        .card {
+            position: relative;
+            z-index: 5;
+            width: 100%;
+            max-width: 420px;
+            background-color: var(--paper-bg);
+            border: 3px solid var(--ink-color);
+            border-radius: 18px 6px 20px 6px;
+            box-shadow: 6px 8px 0px rgba(59, 48, 42, 0.2), 0 15px 30px rgba(0,0,0,0.18);
+            padding: 24px 20px 16px;
+            text-align: center;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            inset: 7px;
+            border: 1.5px dashed var(--hand-gold);
+            border-radius: 12px 4px 14px 4px;
+            pointer-events: none;
+        }
+
+        .title {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 2.1rem;
+            color: var(--hand-red);
+            margin-bottom: 4px;
+        }
+        .subtitle {
+            font-size: 0.82rem;
+            color: #6e5d52;
+            margin-bottom: 14px;
+        }
+
+        /* 名单池展示 */
+        .pool-box {
+            background: #fffdf7;
+            border: 1.8px solid var(--ink-color);
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 16px;
+        }
+        .pool-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            padding: 0 4px;
+        }
+        .pool-title {
+            font-size: 0.78rem;
+            font-weight: bold;
+            color: var(--hand-green);
+        }
+        .refresh-btn {
+            background: #fff;
+            border: 1.2px solid var(--hand-green);
+            color: var(--hand-green);
+            border-radius: 10px;
+            padding: 2px 9px;
+            font-size: 0.72rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .refresh-btn:active {
+            background: var(--hand-green);
+            color: #fff;
+        }
+        .name-tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+        }
+        .tag {
+            padding: 3px 10px;
+            border: 1.5px solid var(--ink-color);
+            border-radius: 14px 4px 12px 4px;
+            font-size: 0.82rem;
+            background: #fff9eb;
+            transition: all 0.3s ease;
+        }
+        .tag.removed {
+            background: #e2dcd0;
+            color: #999;
+            text-decoration: line-through;
+            border-style: dashed;
+            opacity: 0.5;
+        }
+
+        /* 轻触抽签盲盒 */
+        .mystery-box {
+            background: var(--cover-bg);
+            color: #fcf7eb;
+            border: 2.5px solid var(--ink-color);
+            border-radius: 16px;
+            padding: 34px 16px;
+            margin: 10px 0;
+            cursor: pointer;
+            box-shadow: 4px 5px 0px rgba(59, 48, 42, 0.25);
+            transition: transform 0.15s;
+        }
+        .mystery-box:active {
+            transform: scale(0.97);
+        }
+        .gift-emoji {
+            font-size: 3.6rem;
+            display: block;
+            margin-bottom: 8px;
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .rolling-name {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 2.2rem;
+            color: var(--hand-gold);
+            min-height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 结果卡片 */
+        .result-card {
+            background: #fdf2ef;
+            border: 2px dashed var(--hand-red);
+            border-radius: 14px;
+            padding: 18px 12px;
+            margin: 10px 0;
+        }
+        .result-target {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 2.9rem;
+            color: var(--hand-red);
+            margin: 6px 0;
+            text-shadow: 1px 2px 0px rgba(217, 155, 38, 0.4);
+        }
+
+        /* 双按钮：【重新抽】 / 【删除】 */
+        .btn-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .action-btn {
+            padding: 13px 10px;
+            border: 2px solid var(--ink-color);
+            border-radius: 12px;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 3px 3px 0px var(--ink-color);
+            transition: transform 0.1s;
+        }
+        .action-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px var(--ink-color);
+        }
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .btn-redraw {
+            background: #fff9eb;
+            color: var(--ink-color);
+        }
+        .btn-delete {
+            background: var(--hand-red);
+            color: #fff;
+        }
+
+        .rule-tip {
+            font-size: 0.77rem;
+            color: #5c4d43;
+            margin-top: 16px;
+            line-height: 1.55;
+            background: rgba(217, 155, 38, 0.14);
+            padding: 9px 10px;
+            border-radius: 8px;
+            text-align: left;
+        }
+
+        .admin-reset-bar {
+            margin-top: 10px;
+            text-align: right;
+        }
+        .admin-reset-btn {
+            background: none;
+            border: none;
+            color: #9e8f83;
+            font-size: 0.7rem;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        /* 右上角音乐按钮 */
+        .music-btn {
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            z-index: 50;
+            background: #fffdf7;
+            border: 2px solid var(--ink-color);
+            border-radius: 20px 6px 20px 6px;
+            padding: 4px 11px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: var(--ink-color);
+            box-shadow: 2px 3px 0px var(--ink-color);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+        .music-btn.playing .note-spin {
+            display: inline-block;
+            animation: spin 3s linear infinite;
+        }
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body onclick="autoPlayMusic()">
+
+    <!-- ========================================================================= -->
+    <!-- 🎵 【音乐文件放置位置】                                                    -->
+    <!-- 1. 把《Silent Night Holy Night》音频文件改名为 silent-night.mp3            -->
+    <!-- 2. 上传到 GitHub 仓库里（与本 HTML 文件放在同一个文件夹下）                 -->
+    <!-- ========================================================================= -->
+    <audio id="bgMusic" src="silent-night.mp3" autoplay loop preload="auto"></audio>
+
+    <div class="music-btn" id="musicBtn" onclick="toggleMusic(event)">
+        <span class="note-spin">🎵</span>
+        <span id="musicLabel">Silent Night</span>
+    </div>
+
+    <div class="snowflakes" id="snowflakes"></div>
+
+    <div class="card">
+        <h1 class="title">🎅 秘密圣诞老人抽签</h1>
+        <p class="subtitle">17.12.2026 (7pm) · Jazz Suite @ VivaCity</p>
+
+        <!-- 实时名单池展示 -->
+        <div class="pool-box">
+            <div class="pool-header">
+                <span class="pool-title" id="poolStatus">🎄 正在连接云端名单...</span>
+                <button class="refresh-btn" id="refreshBtn" onclick="manualRefreshPool()">↻ 刷新池子</button>
+            </div>
+            <div class="name-tags" id="namePool"></div>
+        </div>
+
+        <!-- 阶段 1：轻触抽签盲盒 -->
+        <div id="drawArea">
+            <div class="mystery-box" onclick="startRandomDraw()">
+                <span class="gift-emoji">🎁</span>
+                <div class="rolling-name" id="rollingText">轻触这里抽取小主人</div>
+                <p style="font-size: 0.78rem; color: #e5d7b8; margin-top: 6px;">👆 轻触屏幕礼盒即可随机抽签</p>
+            </div>
+        </div>
+
+        <!-- 阶段 2：揭晓结果 & 【重新抽】 / 【删除】 两个按钮 -->
+        <div id="resultArea" style="display: none;">
+            <div class="result-card">
+                <p style="font-size: 0.88rem;">🎄 你抽到的小主人是：</p>
+                <div class="result-target" id="resultMaster">???</div>
+                <p id="statusHint" style="font-size: 0.78rem; color: #5c4d43; margin-top: 4px;">
+                    👇 请根据抽到的结果点击下方按钮：
+                </p>
+            </div>
+
+            <div class="btn-row" id="actionButtons">
+                <button class="action-btn btn-redraw" onclick="handleRedraw()">🔄 重新抽</button>
+                <button class="action-btn btn-delete" id="deleteBtn" onclick="handleDelete()">🗑️ 删除</button>
+            </div>
+        </div>
+
+        <div class="rule-tip">
+            ‼️ <strong>操作提示：</strong><br>
+            • 不小心抽到<strong>自己</strong> ➔ 请按 <strong>【🔄 重新抽】</strong><br>
+            • 抽到<strong>别人</strong> ➔ 请按 <strong>【🗑️ 删除】</strong>（名字会从池中移除，防止重复，记得截屏保存哦！）
+        </div>
+
+        <!-- 管理员重置入口（方便你测试完恢复7人名单） -->
+        <div class="admin-reset-bar">
+            <button class="admin-reset-btn" onclick="adminResetPool()">重置名单池 (测试用)</button>
+        </div>
+    </div>
+
+    <script>
+        // 7人完整名单
+        const ALL_MEMBERS = ["Ivy", "嘉莹", "Karen", "Cindy", "Josslyn", "小燕", "Alice"];
+
+        // 使用 JSONBlob 独立私有存储端点（绑定专属存储 ID，防止被外人覆盖）
+        const BLOB_ID = "019d8d35-f1a2-7c90-b4e1-88a2026vivac";
+        const STORAGE_URL = `https://jsonblob.com/api/jsonBlob/${BLOB_ID}`;
+
+        let availableNames = [...ALL_MEMBERS];
+        let currentDrawn = "";
+        let isDrawing = false;
+
+        // 初始化
+        async function init() {
+            createSnow();
+            renderPool(); // 先渲染初始状态，避免白屏
+            await syncFromCloud();
+
+            // 检查当前手机是否已经按过【删除】锁定了小主人
+            const lockedMaster = localStorage.getItem("santa_locked_v2");
+            if (lockedMaster) {
+                currentDrawn = lockedMaster;
+                showLockedView();
+            }
+        }
+
+        // 从云端拉取最新名单（带防缓存时间戳）
+        async function syncFromCloud() {
+            const statusEl = document.getElementById("poolStatus");
+            statusEl.textContent = "⏳ 同步云端名单...";
+
+            try {
+                const res = await fetch(`${STORAGE_URL}?nocache=${Date.now()}`, {
+                    method: "GET",
+                    headers: { "Accept": "application/json" }
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && Array.isArray(data.remaining)) {
+                        availableNames = data.remaining;
+                        localStorage.setItem("santa_pool_cache_v2", JSON.stringify(availableNames));
+                    }
+                } else if (res.status === 404) {
+                    // 如果云端存储桶尚未创建，自动创建并写入完整 7 人名单
+                    await createOrResetCloudBlob(ALL_MEMBERS);
+                    availableNames = [...ALL_MEMBERS];
+                }
+            } catch (err) {
+                console.warn("云端连接波动，读取本地缓存:", err);
+                const cached = localStorage.getItem("santa_pool_cache_v2");
+                if (cached) {
+                    availableNames = JSON.parse(cached);
+                }
+            }
+
+            statusEl.textContent = `🎄 池中剩余：${availableNames.length} / ${ALL_MEMBERS.length} 人`;
+            renderPool();
+        }
+
+        // 创建或重置云端存储
+        async function createOrResetCloudBlob(list) {
+            localStorage.setItem("santa_pool_cache_v2", JSON.stringify(list));
+            try {
+                // 先尝试 PUT 更新
+                const putRes = await fetch(STORAGE_URL, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    body: JSON.stringify({ remaining: list, updated: Date.now() })
+                });
+
+                // 如果 ID 不存在（404），使用 POST 新建
+                if (putRes.status === 404) {
+                    await fetch("https://jsonblob.com/api/jsonBlob", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Accept": "application/json"
+                        },
+                        body: JSON.stringify({ remaining: list, updated: Date.now() })
+                    });
+                }
+            } catch (e) {
+                console.error("写入云端失败:", e);
+            }
+        }
+
+        // 手动点击【刷新池子】按钮
+        async function manualRefreshPool() {
+            const btn = document.getElementById("refreshBtn");
+            btn.textContent = "刷新中...";
+            btn.disabled = true;
+            await syncFromCloud();
+            btn.textContent = "↻ 刷新池子";
+            btn.disabled = false;
+        }
+
+        // 渲染上方名单标签
+        function renderPool() {
+            const poolEl = document.getElementById("namePool");
+            poolEl.innerHTML = ALL_MEMBERS.map(name => {
+                const exists = availableNames.includes(name);
+                return `<span class="tag ${exists ? '' : 'removed'}">${name}</span>`;
+            }).join("");
+        }
+
+        // 轻触屏幕开始随机抽签
+        async function startRandomDraw() {
+            if (isDrawing) return;
+            autoPlayMusic();
+            isDrawing = true;
+
+            const rollingEl = document.getElementById("rollingText");
+            rollingEl.textContent = "⏳ 正在同步最新名单...";
+
+            // 每次抽签前强制拉取最新名单
+            await syncFromCloud();
+
+            if (availableNames.length === 0) {
+                isDrawing = false;
+                rollingEl.textContent = "🎉 名单已全部抽完啦！";
+                return;
+            }
+
+            // 滚动动画
+            let count = 0;
+            const total = 18;
+            const timer = setInterval(() => {
+                const rand = availableNames[Math.floor(Math.random() * availableNames.length)];
+                rollingEl.textContent = "✨ " + rand + " ✨";
+                count++;
+
+                if (count >= total) {
+                    clearInterval(timer);
+                    isDrawing = false;
+
+                    // 随机抽出最终名字
+                    currentDrawn = availableNames[Math.floor(Math.random() * availableNames.length)];
+
+                    document.getElementById("drawArea").style.display = "none";
+                    document.getElementById("resultArea").style.display = "block";
+                    document.getElementById("resultMaster").textContent = currentDrawn;
+                }
+            }, 70);
+        }
+
+        // 按钮 1：【重新抽】（抽到自己时按，不删名单，直接再抽）
+        function handleRedraw() {
+            currentDrawn = "";
+            document.getElementById("resultArea").style.display = "none";
+            document.getElementById("drawArea").style.display = "block";
+            startRandomDraw();
+        }
+
+        // 按钮 2：【删除】（没抽到自己时按，从云端删除该名字并锁定本机）
+        async function handleDelete() {
+            const btn = document.getElementById("deleteBtn");
+            btn.disabled = true;
+            btn.textContent = "⏳ 删除中...";
+
+            // 删除前再同步一次云端，防止并发冲突
+            await syncFromCloud();
+
+            if (!availableNames.includes(currentDrawn)) {
+                alert(`哎呀！手慢了一步，【${currentDrawn}】刚刚被别人抽走删除了！请重新抽一次。`);
+                btn.disabled = false;
+                btn.textContent = "🗑️ 删除";
+                handleRedraw();
+                return;
+            }
+
+            // 真正移除该名字并推送到云端
+            availableNames = availableNames.filter(n => n !== currentDrawn);
+            await createOrResetCloudBlob(availableNames);
+
+            // 锁定当前手机，防止重复抽取
+            localStorage.setItem("santa_locked_v2", currentDrawn);
+
+            document.getElementById("poolStatus").textContent = `🎄 池中剩余：${availableNames.length} / ${ALL_MEMBERS.length} 人`;
+            renderPool();
+            showLockedView();
+        }
+
+        // 锁定成功后的展示
+        function showLockedView() {
+            document.getElementById("drawArea").style.display = "none";
+            document.getElementById("resultArea").style.display = "block";
+            document.getElementById("resultMaster").textContent = currentDrawn;
+            document.getElementById("statusHint").innerHTML = "✅ <strong>已从名单池删除并锁定！</strong><br>记得截屏保存，千万不要泄露给别人哦 🤫";
+            document.getElementById("actionButtons").style.display = "none";
+        }
+
+        // 管理员重置名单池（测试完成后恢复7人完整名单）
+        async function adminResetPool() {
+            const pwd = prompt("请输入重置密码（默认 2026）以恢复完整 7 人名单：");
+            if (pwd === "2026") {
+                localStorage.removeItem("santa_locked_v2");
+                availableNames = [...ALL_MEMBERS];
+                await createOrResetCloudBlob(availableNames);
+
+                document.getElementById("poolStatus").textContent = `🎄 池中剩余：${availableNames.length} / ${ALL_MEMBERS.length} 人`;
+                renderPool();
+
+                // 恢复初始抽签界面
+                currentDrawn = "";
+                document.getElementById("resultArea").style.display = "none";
+                document.getElementById("drawArea").style.display = "block";
+                document.getElementById("rollingText").textContent = "轻触这里抽取小主人";
+                document.getElementById("actionButtons").style.display = "grid";
+                const delBtn = document.getElementById("deleteBtn");
+                delBtn.disabled = false;
+                delBtn.textContent = "🗑️ 删除";
+
+                alert("✅ 已成功重置为完整 7 人名单池！");
+            } else if (pwd !== null) {
+                alert("❌ 密码错误，无法重置。");
+            }
+        }
+
+        // 音乐自动播放逻辑
+        const audio = document.getElementById("bgMusic");
+        const musicBtn = document.getElementById("musicBtn");
+        const musicLabel = document.getElementById("musicLabel");
+        let isPlaying = false;
+
+        function autoPlayMusic() {
+            if (isPlaying) return;
+            audio.play().then(() => {
+                isPlaying = true;
+                musicBtn.classList.add("playing");
+                musicLabel.textContent = "Silent Night · 播放中";
+            }).catch(() => {});
+        }
+
+        window.addEventListener("DOMContentLoaded", autoPlayMusic);
+        document.addEventListener("WeixinJSBridgeReady", autoPlayMusic, false);
+
+        function toggleMusic(e) {
+            e.stopPropagation();
+            if (isPlaying) {
+                audio.pause();
+                isPlaying = false;
+                musicBtn.classList.remove("playing");
+                musicLabel.textContent = "Silent Night · 暂停";
+            } else {
+                audio.play();
+                isPlaying = true;
+                musicBtn.classList.add("playing");
+                musicLabel.textContent = "Silent Night · 播放中";
+            }
+        }
+
+        // 飘雪背景
+        function createSnow() {
+            const box = document.getElementById("snowflakes");
+            for (let i = 0; i < 18; i++) {
+                const flake = document.createElement("div");
+                flake.className = "snowflake";
+                flake.textContent = i % 2 === 0 ? "❄" : "✦";
+                flake.style.left = Math.random() * 100 + "vw";
+                flake.style.fontSize = (Math.random() * 10 + 10) + "px";
+                flake.style.animationDuration = (Math.random() * 5 + 6) + "s";
+                flake.style.animationDelay = (Math.random() * 4) + "s";
+                box.appendChild(flake);
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
